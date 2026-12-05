@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-05",
+  "commit": "93e63ce1bd387aca0cd52b0a26e7f1d9bff6c385",
+  "instagram_story": "18121947793801351",
+  "instagram_feed": {"id": "18117990593112564", "permalink": "https://www.instagram.com/p/Dgj59dloCJy/"},
+  "instagram_reel": {"id": "17904771822675700", "permalink": "https://www.instagram.com/reel/Dgj6HG3JR8G/", "note": "jsDelivr video URL failed; used raw.githubusercontent.com"},
+  "facebook_photo": "1019998334781471_1670773338179435",
+  "facebook_video": {"id": "29371786255815247", "note": "jsDelivr video URL failed twice; used raw.githubusercontent.com"},
+  "facebook_story": "skipped (not supported)"
+}
