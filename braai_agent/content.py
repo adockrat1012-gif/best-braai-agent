@@ -482,6 +482,12 @@ FOOD_SHOTS = {
     "spring": ["barbecue garden grill meat", "grilled chicken wings charcoal"],
 }
 
+# Friends and family around the braai, so posts don't only show meat on the grid.
+PEOPLE_SHOTS = ["friends barbecue party", "family barbecue outdoor", "man grilling meat barbecue",
+                "people around barbecue grill", "friends grilling outdoors", "family grilling backyard",
+                "woman grilling barbecue", "friends eating barbecue outdoors", "father grilling barbecue",
+                "group of friends barbecue garden"]
+
 BASE_TAGS = ["#braai", "#SouthAfrica", "#Mzansi", "#bbq", "#barbecue", "#ShisaNyama",
              "#LekkerBraai", "#BraaiLife"]
 
@@ -500,12 +506,14 @@ def _tag(theme_id, season):
 
 
 def _queries(theme, season, rng):
-    """Food-on-the-coals shot first (feed photo), then alternate theme and food searches."""
+    """Food-on-the-coals shot first (feed photo), then people at a braai, then theme and food."""
     food = FOOD_SHOTS["all"] + FOOD_SHOTS[season] * 2
     picks = rng.sample(food, 3)
-    out = []
+    people = rng.sample(PEOPLE_SHOTS, 2)
+    out = [picks[0], people[0]]
     for i in range(3):
-        out += [picks[i], theme["queries"][i % len(theme["queries"])]]
+        out += [theme["queries"][i % len(theme["queries"])], picks[(i + 1) % 3]]
+    out.insert(4, people[1])
     return list(dict.fromkeys(out))
 
 
