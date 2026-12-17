@@ -160,7 +160,10 @@ WEEKDAY = {
         captions=["Happy Friday, Mzansi! 🔥 The weekend is here. Are you ready to braai? "
                   "Grab your charcoal and briquettes on the way home. {cta}",
                   "It's Friday! 🙌 Who's lighting the fire tonight? Drop a 🔥 in the comments. {cta}",
-                  "Weekend loading... ⏳🔥 Coals, wors, chops, cold drinks. What's on your braai this weekend?"],
+                  "Weekend loading... ⏳🔥 Coals, wors, chops, cold drinks. What's on your braai this weekend?",
+                  "Friday afternoon checklist: meat ✅ cold drinks ✅ charcoal ✅ Let the weekend begin! 🔥 {cta}",
+                  "You survived the week! 🎉 Now reward yourself with a proper Friday braai. Who's joining?",
+                  "Friday night lights: the fire kind 🔥😎 Tag the friend who always brings the wors!"],
         queries=["barbecue grill meat", "grill fire evening", "barbecue party"],
         tips=["Friday tip: start the fire 45 min before you want to eat. Good coals take time."],
         tags=["#FridayFeeling", "#WeekendBraai", "#FridayBraai"]),
@@ -169,7 +172,10 @@ WEEKDAY = {
         subs=["What's on your grid today?", "Rugby, sun & a lekker braai"],
         captions=["Saturday means one thing in South Africa: braai! 🔥 What's on your grid today? "
                   "Show us in the comments.",
-                  "Match day, sunshine, fire. Saturday sorted. 🏉🔥 {cta}"],
+                  "Match day, sunshine, fire. Saturday sorted. 🏉🔥 {cta}",
+                  "Saturday plans? Easy. Light the coals and let the neighbours smell it 😄🔥",
+                  "Lekker Saturday! ☀️ Chops, wors and a big pot of pap. What's your Saturday braai combo? {cta}",
+                  "Who's the braai master in your house? 👑🔥 Tag them and tell them it's their turn today!"],
         queries=["barbecue grill sausage", "grill meat outdoor", "barbecue steak"],
         tips=["Boerewors tip: don't prick it! Keep the juice in, turn it once or twice."],
         tags=["#SaturdayBraai", "#Boerewors"]),
@@ -178,7 +184,11 @@ WEEKDAY = {
         subs=["Family, friends & a lekker fire", "Slow fire, slow day, good food"],
         captions=["Sunday Funday is Braai Day! ☀️🔥 Family around the fire, music playing, meat on the grid. "
                   "That's the good life. {cta}",
-                  "Lazy Sunday? Perfect for a slow braai 😎 Who's on tong duty today?"],
+                  "Lazy Sunday? Perfect for a slow braai 😎 Who's on tong duty today?",
+                  "Sunday Funday 🎉 Big family lunch, braai going since 11, nobody in a rush. "
+                  "That's how Sundays should be! {cta}",
+                  "Sunday braai before the new week starts 🔥 Make it count! What are you putting on the grid?",
+                  "Sundays are for slow coals, long chats and second helpings ☀️🔥 Happy Sunday Funday, Mzansi!"],
         queries=["family barbecue", "barbecue outdoor sunny", "grill chicken"],
         tips=["Sunday special: whole chicken (spatchcock) over medium coals, about 45-60 min."],
         tags=["#SundayFunday", "#SundayBraai", "#BraaiDay"]),
@@ -187,7 +197,9 @@ WEEKDAY = {
 PAYDAY = dict(
     headlines=["Payday weekend = Braai weekend!", "Payday? Treat yourself."],
     subs=["Upgrade the braai this month-end"],
-    captions=["It's payday weekend! 💰🔥 Time for the good cuts: T-bones, lamb chops, a proper fire. {cta}"],
+    captions=["It's payday weekend! 💰🔥 Time for the good cuts: T-bones, lamb chops, a proper fire. {cta}",
+              "Month-end means one thing: upgrade the braai! 💰🔥 What's the first thing you're buying? {cta}",
+              "Payday treat: skip the takeaways and do a proper braai this weekend 🥩🔥 Who's in?"],
     queries=["t-bone steak grill", "lamb chops grill", "steak barbecue"],
     tips=["Payday treat: thick T-bone, high heat, 4-5 min a side, rest 5 min."],
     tags=["#Payday", "#MonthEnd"])
@@ -208,6 +220,109 @@ SEASON = {
              queries=["kebab grill", "skewers barbecue", "grilled kebabs"],
              tips=["Soak wooden skewers 30 min in water so they don't burn."],
              tags=["#Sosaties", "#SummerBraai"]),
+        dict(headlines=["Holiday braai season", "Summer holidays = braai days"],
+             subs=["Holidays, family & a lekker fire"],
+             captions=["Summer holidays in Mzansi! ☀️🔥 Long days, family visiting and the fire going every "
+                       "evening. Stock up before the shops get busy. {cta}",
+                       "Summer in Mzansi means one thing: the braai never really goes out 😄🔥 "
+                       "Who's hosting this year?"],
+             queries=["family barbecue summer", "barbecue party outdoor", "grill meat friends"],
+             tips=["Hosting a crowd? Light a second batch of charcoal halfway through so the heat never drops."],
+             tags=["#SummerHolidays", "#SummerBraai"]),
+        dict(headlines=["Beach braai day", "Sand, sun & coals"],
+             subs=["Pack the charcoal, pack the cooler"],
+             captions=["Heading to the coast? 🏖️🔥 Don't forget the charcoal! Nothing beats a braai after a "
+                       "day in the sun. {cta}",
+                       "Beach day sorted: cooler box ✅ towels ✅ briquettes ✅ Where's your favourite braai spot "
+                       "by the sea?"],
+             queries=["beach barbecue", "portable grill outdoor", "barbecue picnic"],
+             tips=["Away from home? Briquettes burn longer and steadier, perfect for a portable braai."],
+             tags=["#BeachBraai", "#HolidayBraai"]),
+        dict(headlines=["Fish on the fire", "Snoek season!"],
+             subs=["Apricot glaze, medium coals, magic"],
+             captions=["Have you braaied snoek yet this summer? 🐟🔥 Brush with apricot jam and butter, "
+                       "skin side down over medium coals. Lekker! {cta}",
+                       "Summer = fish on the braai 🐟 Snoek, yellowtail or a simple fillet in foil. "
+                       "What's your favourite?"],
+             queries=["grilled fish barbecue", "fish on grill", "grilled salmon"],
+             tips=["Fish tip: medium coals, skin side down first, and only flip once."],
+             tags=["#Snoek", "#FishBraai"]),
+        dict(headlines=["Mielies on the coals", "Braaied corn, butter, salt"],
+             subs=["The perfect summer side"],
+             captions=["Braaied mielies with butter and salt 🌽🔥 Simple, cheap and the best side dish of summer. "
+                       "Who agrees?",
+                       "Leave the husks on, soak them in water, then onto the coals 🌽 Sweet, smoky and "
+                       "juicy every time. {cta}"],
+             queries=["grilled corn", "corn on the grill", "grilled vegetables barbecue"],
+             tips=["Mielie tip: soak in the husk for 15 min, then braai 15-20 min, turning often."],
+             tags=["#Mielies", "#SummerBraai"]),
+        dict(headlines=["Peri-peri chicken time", "Hot chicken, hot coals"],
+             subs=["Spatchcock, baste, repeat"],
+             captions=["Peri-peri chicken on the braai 🌶️🔥 Marinate it the night before, baste it often "
+                       "and keep a cold drink close. {cta}",
+                       "How hot do you like your peri-peri? 🌶️ Mild, medium or 'call the fire brigade'? 😂🔥"],
+             queries=["grilled chicken barbecue", "chicken on grill", "spicy grilled chicken"],
+             tips=["Chicken tip: medium coals and patience. Bone side down first, about 45 min."],
+             tags=["#PeriPeri", "#ChickenBraai"]),
+        dict(headlines=["Braaibroodjie o'clock", "Golden, cheesy, smoky"],
+             subs=["The real star of every braai"],
+             captions=["Let's be honest: the braaibroodjie is the real star of the braai 🥪🔥 "
+                       "Cheese, tomato, onion, chutney. What's in yours?",
+                       "Braaibroodjies go on when the coals are almost done 🥪 Gentle heat, lots of turning, "
+                       "golden every time. {cta}"],
+             queries=["grilled sandwich barbecue", "barbecue grill evening", "grill toast"],
+             tips=["Braaibroodjie tip: use a hinged grid over dying coals, and turn every minute."],
+             tags=["#Braaibroodjie", "#BraaiLife"]),
+        dict(headlines=["Beat the heat braai", "Hot day? Braai smart"],
+             subs=["Shade, water & good coals"],
+             captions=["Scorcher today? ☀️ Light the fire early, braai in the shade and keep the water "
+                       "flowing. Stay cool, braai on! {cta}",
+                       "Too hot to cook inside? 🥵 That's what the braai is for! Keep the kitchen cool "
+                       "and the coals hot 🔥"],
+             queries=["summer barbecue", "barbecue outdoor sunny", "grill garden"],
+             tips=["Hot day tip: braai in the late afternoon when the sun cools down."],
+             tags=["#SummerHeat", "#SummerBraai"]),
+        dict(headlines=["Burger night!", "Smash it on the coals"],
+             subs=["Home-made burgers beat takeaways"],
+             captions=["Burger night on the braai 🍔🔥 Thick patties, toasted rolls and all the toppings. "
+                       "Better than any takeaway! {cta}",
+                       "Cheese on or cheese off? 🧀🍔 Tell us how you build the perfect braai burger."],
+             queries=["burger grill", "hamburger barbecue", "grilled burgers"],
+             tips=["Burger tip: press a thumb dent in the middle of each patty so it stays flat."],
+             tags=["#BurgerNight", "#SummerBraai"]),
+        dict(headlines=["Ribs, low and slow", "Sticky ribs season"],
+             subs=["Low heat, lots of basting"],
+             captions=["Sticky ribs on the braai 🍖🔥 Low heat, plenty of basting and a lot of napkins. "
+                       "Worth every minute! {cta}",
+                       "Pork ribs or lamb ribs? 🤔 Drop your vote below 👇🔥"],
+             queries=["ribs barbecue", "grilled ribs", "bbq ribs grill"],
+             tips=["Ribs tip: briquettes give long, even heat. Perfect for low and slow."],
+             tags=["#Ribs", "#LowAndSlow"]),
+        dict(headlines=["Grilled pineapple, anyone?", "Dessert on the braai"],
+             subs=["Sweet, smoky, summer"],
+             captions=["Don't put the fire out yet! 🍍🔥 Grilled pineapple with a bit of cinnamon is the "
+                       "perfect summer dessert. Have you tried it?",
+                       "Braai dessert idea: pineapple, peaches or banana with chocolate in foil 🍌🍫 "
+                       "Use the last of the coals! {cta}"],
+             queries=["grilled pineapple", "grilled fruit", "barbecue dessert"],
+             tips=["Dessert tip: the last gentle coals are perfect for fruit and marshmallows."],
+             tags=["#BraaiDessert", "#SummerBraai"]),
+        dict(headlines=["Long summer evenings", "Sunset braai"],
+             subs=["Golden hour, glowing coals"],
+             captions=["There's nothing like a sunset braai in summer 🌅🔥 Coals glowing, sky orange, "
+                       "good people around. {cta}",
+                       "Light is lasting till after 7. More time around the fire! 🌅 Who's braaing tonight?"],
+             queries=["barbecue sunset", "grill fire evening", "outdoor grill dusk"],
+             tips=["Evening tip: light the fire an hour before sunset and eat at golden hour."],
+             tags=["#SunsetBraai", "#SummerEvenings"]),
+        dict(headlines=["Camping braai", "Fire under the stars"],
+             subs=["Pack the charcoal, find the stars"],
+             captions=["Camping this holiday? ⛺🔥 Charcoal and briquettes are easy to pack and give you "
+                       "a proper fire anywhere. {cta}",
+                       "Braai under the stars ✨🔥 Where's the best camping spot you've ever braaied at?"],
+             queries=["camping grill", "campfire cooking meat", "outdoor grill camping"],
+             tips=["Camping tip: bring a chimney starter. Coals ready in 20 min, no fuss."],
+             tags=["#CampingBraai", "#HolidayBraai"]),
     ],
     "autumn": [
         dict(headlines=["Autumn evenings by the fire", "Cool nights, warm coals"],
@@ -408,7 +523,8 @@ def pick_theme(d: date, every_n_days: int = 2):
     # Mid-week: alternate between seasonal topics and charcoal/briquette tips.
     s = calendar_sa.season(d)
     if d.toordinal() // 2 % 2 == 0:
-        i = rng.randrange(len(SEASON[s]))
+        # Rotate through the bank so the same topic doesn't come back soon.
+        i = (d.toordinal() // 4) % len(SEASON[s])
         return f"season_{s}_{i}", SEASON[s][i]
     i = (d.toordinal() // 4) % len(FUEL_TIPS)
     return f"fuel_tip_{i}", FUEL_TIPS[i]
@@ -425,7 +541,10 @@ def build_post(d: date, cfg: dict) -> dict:
 
     headline = rng.choice(t["headlines"])
     tags = list(dict.fromkeys(t["tags"] + BASE_TAGS + cfg["brand"].get("hashtags", [])))[:15]
-    caption = "\n\n".join([fill(rng.choice(t["captions"])), SEASON_LINES[s], " ".join(tags)])
+    # Rotate captions: the same weekday comes round every 14 days, so step through them.
+    caps = t["captions"]
+    caption_text = caps[(d.toordinal() // 14) % len(caps)]
+    caption = "\n\n".join([fill(caption_text), SEASON_LINES[s], " ".join(tags)])
 
     story_cta = cfg["brand"].get("story_cta", cta) or "Tap to follow for braai tips"
     return {
