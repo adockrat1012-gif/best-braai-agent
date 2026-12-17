@@ -13,7 +13,7 @@ UA = {"User-Agent": "best-braai-social-agent/1.0"}
 TIMEOUT = 30
 
 
-def _pexels(query, key):
+def _pexels(query, key, category=None):
     r = requests.get("https://api.pexels.com/v1/search", timeout=TIMEOUT,
                      headers={"Authorization": key, **UA},
                      params={"query": query, "per_page": 40, "orientation": "portrait"})
@@ -22,16 +22,18 @@ def _pexels(query, key):
              "credit": f"Photo by {p['photographer']} on Pexels"} for p in r.json().get("photos", [])]
 
 
-def _pixabay(query, key):
-    r = requests.get("https://pixabay.com/api/", timeout=TIMEOUT, headers=UA,
-                     params={"key": key, "q": query, "image_type": "photo", "per_page": 50,
-                             "safesearch": "true", "min_width": 1080})
+def _pixabay(query, key, category=None):
+    params = {"key": key, "q": query, "image_type": "photo", "per_page": 50,
+              "safesearch": "true", "min_width": 1080}
+    if category:
+        params["category"] = category
+    r = requests.get("https://pixabay.com/api/", timeout=TIMEOUT, headers=UA, params=params)
     r.raise_for_status()
     return [{"id": f"pixabay-{h['id']}", "url": h["largeImageURL"],
              "credit": f"Image by {h['user']} on Pixabay"} for h in r.json().get("hits", [])]
 
 
-def _openverse(query, _key=None):
+def _openverse(query, _key=None, category=None):
     r = requests.get("https://api.openverse.org/v1/images/", timeout=TIMEOUT, headers=UA,
                      params={"q": query, "license_type": "commercial", "page_size": 40,
                              "mature": "false", "size": "large"})
@@ -70,8 +72,11 @@ def fetch_images(queries, count, history_path: Path, seed: int):
         for q in queries:
             if len(results) >= count:
                 break
+            # "people:" searches must show people, not just food.
+            category = "people" if q.startswith("people:") else None
+            q = q.removeprefix("people:")
             try:
-                candidates = [c for c in fn(q, key) if c["id"] not in used]
+                candidates = [c for c in fn(q, key, category) if c["id"] not in used]
             except Exception as e:  # noqa: BLE001 - any source failure just moves on
                 print(f"  [{name}] search '{q}' failed: {e}")
                 continue

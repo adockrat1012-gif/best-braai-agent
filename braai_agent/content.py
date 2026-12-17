@@ -509,7 +509,7 @@ def _queries(theme, season, rng):
     """Food-on-the-coals shot first (feed photo), then people at a braai, then theme and food."""
     food = FOOD_SHOTS["all"] + FOOD_SHOTS[season] * 2
     picks = rng.sample(food, 3)
-    people = rng.sample(PEOPLE_SHOTS, 2)
+    people = ["people:" + q for q in rng.sample(PEOPLE_SHOTS, 2)]
     out = [picks[0], people[0]]
     for i in range(3):
         out += [theme["queries"][i % len(theme["queries"])], picks[(i + 1) % 3]]
