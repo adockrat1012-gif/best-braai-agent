@@ -29,6 +29,11 @@ BLOCKED_WORDS = (
     "toy", "figure", "figurine", "sculpture", "doll", "frog", "lego", "statue", "illustration", "vector",
     "cartoon", "drawing", "clipart", "clip art", "3d", "render", "icon", "logo", "pattern", "texture",
     "isolated", "white background", "transparent", "cutout", "mockup",
+    # takeaway food, not a braai
+    "takeaway", "take-away", "tray", "paper", "fast food", "fastfood", "burger king", "drive",
+    # cars ("grille" is not a grill)
+    "grille", "car", "cars", "auto", "automobile", "vehicle", "mercedes", "truck", "jeep", "motorcycle",
+    "bumper", "headlight",
     # animals / unrelated
     "dog", "cat", "pet", "zoo", "bird", "horse", "insect",
 )
@@ -39,17 +44,25 @@ def _words(text):
 
 
 def is_braai(text, people=False):
-    """True when a photo/clip description looks like a real charcoal braai scene."""
+    """True when a photo/clip description looks like a real charcoal braai scene.
+
+    The braai must be the main subject: for tag lists (most relevant first) one of the
+    first 5 tags has to be about the braai/grill/fire.
+    """
     t = " " + text.lower() + " "
     words = _words(text)
     for bad in BLOCKED_WORDS:
         if (" " in bad and bad in t) or bad in words:
             return False
-    if not any(w in t for w in FIRE_WORDS):
-        return False  # must show the braai/grill/fire itself
+    main = text.lower()
+    if "," in text:
+        main = ", ".join(x.strip() for x in text.lower().split(",")[:5])
+    main_words = _words(main)
+    if not any(w.startswith(f) for w in main_words for f in FIRE_WORDS):
+        return False
     if people:
         return True
-    return any(w in t for w in BRAAI_WORDS)
+    return any(w.startswith(b) for w in words for b in BRAAI_WORDS)
 
 
 def _pexels(query, key, category=None):
