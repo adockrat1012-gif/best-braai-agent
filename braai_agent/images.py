@@ -23,17 +23,21 @@ def _pexels(query, key, category=None):
 
 
 def _pixabay(query, key, category=None):
-    params = {"key": key, "q": query, "image_type": "photo", "per_page": 50,
+    params = {"key": key, "q": query, "image_type": "photo", "per_page": 200,
               "safesearch": "true", "min_width": 1080}
-    if category:
-        params["category"] = category
     r = requests.get("https://pixabay.com/api/", timeout=TIMEOUT, headers=UA, params=params)
     r.raise_for_status()
     hits = r.json().get("hits", [])
     if category == "people":
-        # People photos must also show a braai, not just someone standing around.
+        # Keep only braai photos that are tagged with people in them.
         braai_words = ("barbecue", "bbq", "grill", "braai", "barbeque")
-        hits = [h for h in hits if any(w in h.get("tags", "").lower() for w in braai_words)]
+        people_words = ("man", "woman", "people", "person", "family", "friends", "men", "women",
+                        "girl", "boy", "child", "kids", "father", "chef", "cook", "couple", "group")
+        def ok(h):
+            tags = [t.strip() for t in h.get("tags", "").lower().split(",")]
+            return any(w in t for t in tags for w in braai_words) and \
+                any(t == w or t.startswith(w + " ") or t.endswith(" " + w) for t in tags for w in people_words)
+        hits = [h for h in hits if ok(h)]
     return [{"id": f"pixabay-{h['id']}", "url": h["largeImageURL"],
              "credit": f"Image by {h['user']} on Pixabay"} for h in hits]
 

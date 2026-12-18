@@ -483,10 +483,8 @@ FOOD_SHOTS = {
 }
 
 # Friends and family around the braai, so posts don't only show meat on the grid.
-PEOPLE_SHOTS = ["friends barbecue party", "family barbecue outdoor", "man grilling meat barbecue",
-                "people around barbecue grill", "friends grilling outdoors", "family grilling backyard",
-                "woman grilling barbecue", "friends eating barbecue outdoors", "father grilling barbecue",
-                "group of friends barbecue garden"]
+PEOPLE_SHOTS = ["barbecue", "grilling", "barbecue party", "man grilling", "barbecue friends",
+                "family barbecue", "grill", "bbq", "woman grilling", "barbecue garden"]
 
 BASE_TAGS = ["#braai", "#SouthAfrica", "#Mzansi", "#bbq", "#barbecue", "#ShisaNyama",
              "#LekkerBraai", "#BraaiLife"]
