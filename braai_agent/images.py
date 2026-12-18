@@ -29,8 +29,13 @@ def _pixabay(query, key, category=None):
         params["category"] = category
     r = requests.get("https://pixabay.com/api/", timeout=TIMEOUT, headers=UA, params=params)
     r.raise_for_status()
+    hits = r.json().get("hits", [])
+    if category == "people":
+        # People photos must also show a braai, not just someone standing around.
+        braai_words = ("barbecue", "bbq", "grill", "braai", "barbeque")
+        hits = [h for h in hits if any(w in h.get("tags", "").lower() for w in braai_words)]
     return [{"id": f"pixabay-{h['id']}", "url": h["largeImageURL"],
-             "credit": f"Image by {h['user']} on Pixabay"} for h in r.json().get("hits", [])]
+             "credit": f"Image by {h['user']} on Pixabay"} for h in hits]
 
 
 def _openverse(query, _key=None, category=None):
