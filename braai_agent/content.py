@@ -6,7 +6,7 @@ seasonal topic / charcoal & briquette tips.
 import random
 from datetime import date
 
-from . import calendar_sa
+from . import calendar_sa, wording
 
 # ---------------------------------------------------------------------------
 # Theme bank. {brand} and {cta} are filled in from config.yaml.
@@ -536,8 +536,10 @@ def pick_theme(d: date, every_n_days: int = 2):
     return f"fuel_tip_{i}", FUEL_TIPS[i]
 
 
-def build_post(d: date, cfg: dict) -> dict:
-    """All the words for one posting day: feed image, story and reel."""
+def build_post(d: date, cfg: dict, hist=None) -> dict:
+    """All the words for one posting day: feed image, story and reel.
+
+    Nothing that was posted before is used again (see wording.py)."""
     rng = random.Random(d.toordinal() * 7)
     theme_id, t = pick_theme(d, int(cfg["schedule"].get("every_n_days", 2)))
     s = calendar_sa.season(d)
@@ -545,12 +547,18 @@ def build_post(d: date, cfg: dict) -> dict:
     cta = cfg["brand"].get("cta", "")
     fill = lambda text: text.format(brand=brand, cta=cta).strip()
 
-    headline = rng.choice(t["headlines"])
+    if hist is None:
+        hist = wording.history(exclude_date=d.isoformat())
+    pick = wording.Picker(hist, rng)
+    context = {"weekday_4": "friday", "weekday_5": "saturday", "weekday_6": "sunday"}.get(theme_id, "default")
+
+    headline = pick.headline(t["headlines"])
+    feed_sub = pick.sub(t["subs"])
+    reel_sub = pick.sub(t["subs"], avoid=[feed_sub])
+    tip = pick.tip(t["tips"], fill)
+    caption_text = pick.caption(t["captions"], context, fill)
     tags = list(dict.fromkeys(t["tags"] + BASE_TAGS + cfg["brand"].get("hashtags", [])))[:15]
-    # Rotate captions: the same weekday comes round every 14 days, so step through them.
-    caps = t["captions"]
-    caption_text = caps[(d.toordinal() // 14) % len(caps)]
-    caption = "\n\n".join([fill(caption_text), SEASON_LINES[s], " ".join(tags)])
+    caption = "\n\n".join([caption_text, pick.season_line(s), " ".join(tags)])
 
     story_cta = cfg["brand"].get("story_cta", cta) or "Tap to follow for braai tips"
     return {
@@ -559,12 +567,12 @@ def build_post(d: date, cfg: dict) -> dict:
         "season": s,
         "tag": _tag(theme_id, s),
         "queries": _queries(t, s, rng),
-        "feed": {"headline": headline, "sub": rng.choice(t["subs"])},
+        "feed": {"headline": headline, "sub": feed_sub},
         "story": {"headline": headline, "sub": fill(story_cta)},
         "reel": {
             "slides": [
-                {"headline": headline, "sub": rng.choice(t["subs"])},
-                {"headline": fill(rng.choice(t["tips"])), "sub": ""},
+                {"headline": headline, "sub": reel_sub},
+                {"headline": tip, "sub": ""},
                 {"headline": brand, "sub": fill(story_cta)},
             ]
         },
