@@ -13,12 +13,51 @@ UA = {"User-Agent": "best-braai-social-agent/1.0"}
 TIMEOUT = 30
 
 
+# Only real charcoal/briquette braai scenes: meat on the coals, braai stands, people braaing,
+# braai parties, preparing meat. Every photo/clip's description must match.
+BRAAI_WORDS = ("barbecue", "barbeque", "bbq", "braai", "grill", "charcoal", "coals", "embers", "skewer",
+               "kebab", "sosatie", "boerewors", "sausage", "steak", "meat", "chops", "ribs")
+FIRE_WORDS = ("barbecue", "barbeque", "bbq", "braai", "grill", "charcoal", "coal", "ember", "fire", "flame")
+BLOCKED_WORDS = (
+    # not a charcoal braai
+    "gas", "propane", "electric", "stove", "kitchen", "oven", "pan", "frying", "fried", "wok", "skillet",
+    "pot", "soup", "broth", "stew", "hotpot", "noodle", "ramen", "sushi", "korean", "japanese", "chinese",
+    "hibachi", "teppanyaki", "raclette", "fondue", "pizza", "microwave", "toaster", "indoor", "table grill",
+    "restaurant kitchen", "contact grill", "panini", "griddle", "waffle", "pancake", "dumpling", "tofu",
+    "cake", "cookie", "coffee", "tea", "cocktail", "wine", "raw fish", "cutting board only",
+    # not a real scene
+    "toy", "figure", "figurine", "sculpture", "doll", "frog", "lego", "statue", "illustration", "vector",
+    "cartoon", "drawing", "clipart", "clip art", "3d", "render", "icon", "logo", "pattern", "texture",
+    "isolated", "white background", "transparent", "cutout", "mockup",
+    # animals / unrelated
+    "dog", "cat", "pet", "zoo", "bird", "horse", "insect",
+)
+
+
+def _words(text):
+    return {w.strip(" .,;:!?()").lower() for w in text.replace(",", " ").split()}
+
+
+def is_braai(text, people=False):
+    """True when a photo/clip description looks like a real charcoal braai scene."""
+    t = " " + text.lower() + " "
+    words = _words(text)
+    for bad in BLOCKED_WORDS:
+        if (" " in bad and bad in t) or bad in words:
+            return False
+    if not any(w in t for w in FIRE_WORDS):
+        return False  # must show the braai/grill/fire itself
+    if people:
+        return True
+    return any(w in t for w in BRAAI_WORDS)
+
+
 def _pexels(query, key, category=None):
     r = requests.get("https://api.pexels.com/v1/search", timeout=TIMEOUT,
                      headers={"Authorization": key, **UA},
                      params={"query": query, "per_page": 40, "orientation": "portrait"})
     r.raise_for_status()
-    return [{"id": f"pexels-{p['id']}", "url": p["src"]["large2x"],
+    return [{"id": f"pexels-{p['id']}", "url": p["src"]["large2x"], "text": p.get("alt") or "",
              "credit": f"Photo by {p['photographer']} on Pexels"} for p in r.json().get("photos", [])]
 
 
@@ -29,18 +68,8 @@ def _pixabay(query, key, category=None):
         params["category"] = category
     r = requests.get("https://pixabay.com/api/", timeout=TIMEOUT, headers=UA, params=params)
     r.raise_for_status()
-    hits = r.json().get("hits", [])
-    if category == "people":
-        # Real people at a braai: people category, braai tag, no toys or ornaments.
-        braai_words = ("barbecue", "bbq", "grill", "braai", "barbeque")
-        bad_words = ("frog", "toy", "figure", "figurine", "sculpture", "doll", "animal", "illustration",
-                     "drawing", "cartoon", "lego", "statue", "dog", "cat")
-        def ok(h):
-            tags = h.get("tags", "").lower()
-            return any(w in tags for w in braai_words) and not any(w in tags for w in bad_words)
-        hits = [h for h in hits if ok(h)]
-    return [{"id": f"pixabay-{h['id']}", "url": h["largeImageURL"],
-             "credit": f"Image by {h['user']} on Pixabay"} for h in hits]
+    return [{"id": f"pixabay-{h['id']}", "url": h["largeImageURL"], "text": h.get("tags", ""),
+             "credit": f"Image by {h['user']} on Pixabay"} for h in r.json().get("hits", [])]
 
 
 def _openverse(query, _key=None, category=None):
@@ -49,6 +78,7 @@ def _openverse(query, _key=None, category=None):
                              "mature": "false", "size": "large"})
     r.raise_for_status()
     return [{"id": f"openverse-{x['id']}", "url": x["url"],
+             "text": " ".join([x.get("title") or ""] + [t.get("name", "") for t in x.get("tags") or []]),
              "credit": f"\"{x.get('title') or 'Photo'}\" by {x.get('creator') or 'unknown'} "
                        f"({(x.get('license') or '').upper()} {x.get('license_version') or ''})".strip()}
             for x in r.json().get("results", [])]
@@ -73,29 +103,35 @@ def _download(url):
     return img
 
 
+def _load_used(history_path):
+    return set(json.loads(history_path.read_text())) if history_path.exists() else set()
+
+
 def fetch_images(queries, count, history_path: Path, seed: int):
     """Returns `count` (PIL.Image, credit) pairs, never reusing a photo from history."""
-    used = set(json.loads(history_path.read_text())) if history_path.exists() else set()
+    used = _load_used(history_path)
     rng = random.Random(seed)
     results = []
     for name, fn, key in _sources():
         for q in queries:
             if len(results) >= count:
                 break
-            # "people:" searches must show people, not just food.
-            category = "people" if q.startswith("people:") else None
+            # "people:" searches must show people at a braai, not just food.
+            people = q.startswith("people:")
             q = q.removeprefix("people:")
             try:
-                candidates = [c for c in fn(q, key, category) if c["id"] not in used]
+                found = fn(q, key, "people" if people else None)
             except Exception as e:  # noqa: BLE001 - any source failure just moves on
                 print(f"  [{name}] search '{q}' failed: {e}")
                 continue
+            candidates = [c for c in found if c["id"] not in used and is_braai(c["text"], people)]
+            print(f"  [{name}] '{q}': {len(candidates)}/{len(found)} pass the braai check")
             rng.shuffle(candidates)
             for c in candidates[:6]:
                 try:
                     results.append((_download(c["url"]), c["credit"]))
                     used.add(c["id"])
-                    print(f"  [{name}] {q!r} -> {c['id']}")
+                    print(f"  [{name}] {q!r} -> {c['id']} ({c['text'][:80]})")
                     break
                 except Exception as e:  # noqa: BLE001
                     print(f"  [{name}] download failed: {e}")
@@ -108,6 +144,68 @@ def fetch_images(queries, count, history_path: Path, seed: int):
 
     history_path.write_text(json.dumps(sorted(used)))
     return results
+
+
+VIDEO_QUERIES = ["barbecue", "grilling meat", "bbq grill", "barbecue party", "grilling sausages",
+                 "charcoal grill", "barbecue fire", "grilling steak", "barbecue friends", "grill skewers",
+                 "barbecue meat", "grill coals"]
+
+
+def _pixabay_videos(query, key):
+    r = requests.get("https://pixabay.com/api/videos/", timeout=TIMEOUT, headers=UA,
+                     params={"key": key, "q": query, "per_page": 100, "safesearch": "true"})
+    r.raise_for_status()
+    out = []
+    for h in r.json().get("hits", []):
+        vids = h.get("videos", {})
+        pick = None
+        for size in ("large", "medium"):
+            v = vids.get(size) or {}
+            if v.get("url") and v.get("height", 0) >= 1080 and v.get("size", 0) < 80_000_000:
+                pick = v
+                break
+        if not pick or h.get("duration", 0) < 5:
+            continue
+        out.append({"id": f"pixabay-video-{h['id']}", "url": pick["url"], "text": h.get("tags", ""),
+                    "duration": h["duration"], "credit": f"Video by {h['user']} on Pixabay"})
+    return out
+
+
+def fetch_clips(count, history_path: Path, seed: int, out_dir: Path):
+    """Downloads up to `count` short braai video clips. Returns [(path, credit)]."""
+    key = os.getenv("PIXABAY_API_KEY")
+    if not key:
+        return []
+    used = _load_used(history_path)
+    rng = random.Random(seed)
+    queries = list(VIDEO_QUERIES)
+    rng.shuffle(queries)
+    clips = []
+    for q in queries:
+        if len(clips) >= count:
+            break
+        try:
+            found = _pixabay_videos(q, key)
+        except Exception as e:  # noqa: BLE001
+            print(f"  [pixabay video] search '{q}' failed: {e}")
+            continue
+        candidates = [c for c in found if c["id"] not in used and is_braai(c["text"])]
+        print(f"  [pixabay video] '{q}': {len(candidates)}/{len(found)} pass the braai check")
+        rng.shuffle(candidates)
+        for c in candidates[:3]:
+            try:
+                path = out_dir / f"clip_{len(clips) + 1}.mp4"
+                r = requests.get(c["url"], timeout=120, headers=UA)
+                r.raise_for_status()
+                path.write_bytes(r.content)
+                clips.append((path, c["credit"]))
+                used.add(c["id"])
+                print(f"  [pixabay video] {q!r} -> {c['id']} ({c['text'][:80]})")
+                break
+            except Exception as e:  # noqa: BLE001
+                print(f"  [pixabay video] download failed: {e}")
+    history_path.write_text(json.dumps(sorted(used)))
+    return clips
 
 
 def generate_fire_art(seed: int, size=(1080, 1920)) -> Image.Image:

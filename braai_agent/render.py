@@ -183,8 +183,25 @@ def compose(photo, size, headline, sub, brand, handle, top_ratio=0.12, safe_bott
     return img
 
 
-def render_post(post, photos, cfg, out_dir: Path):
-    """Writes feed.jpg, story.jpg, reel.mp4 into out_dir."""
+def overlay(size, headline, sub, brand, handle, **kw):
+    """The same branded slide as compose(), but as a see-through layer to put on top of video.
+
+    Rendered once on black and once on white; the difference gives each pixel's transparency.
+    """
+    import numpy as np
+    black = np.asarray(compose(Image.new("RGB", size, (0, 0, 0)), size, headline, sub, brand, handle, **kw),
+                       dtype=np.float32)
+    white = np.asarray(compose(Image.new("RGB", size, (255, 255, 255)), size, headline, sub, brand, handle, **kw),
+                       dtype=np.float32)
+    alpha = 1 - (white - black).mean(axis=2, keepdims=True) / 255
+    alpha = np.clip(alpha, 0, 1)
+    color = np.where(alpha > 0.004, black / np.maximum(alpha, 0.004), 0)
+    rgba = np.concatenate([np.clip(color, 0, 255), alpha * 255], axis=2).astype("uint8")
+    return Image.fromarray(rgba, "RGBA")
+
+
+def render_post(post, photos, cfg, out_dir: Path, clips=()):
+    """Writes feed.jpg, story.jpg, reel.mp4 into out_dir. `clips` are braai video files for the reel."""
     out_dir.mkdir(parents=True, exist_ok=True)
     brand = cfg["brand"]["name"]
     handle = cfg["brand"].get("handle", "")
@@ -198,51 +215,79 @@ def render_post(post, photos, cfg, out_dir: Path):
                     brand, handle, top_ratio=0.16, safe_bottom=0.1, tag=tag)
     story.save(out_dir / "story.jpg", quality=92)
 
-    slide_paths = []
+    slides = []
+    n = len(post["reel"]["slides"])
     for i, s in enumerate(post["reel"]["slides"]):
         # Reels: Instagram puts caption & buttons on the bottom ~20%.
-        last = i == len(post["reel"]["slides"]) - 1
-        slide = compose(photos[(i + 2) % len(photos)], STORY_SIZE, s["headline"], s["sub"], brand, handle,
-                        top_ratio=0.18, safe_bottom=0.2, tag=tag, big_logo=last)
-        p = out_dir / f"reel_slide_{i + 1}.jpg"
-        slide.save(p, quality=92)
-        slide_paths.append(p)
-    make_reel(slide_paths, out_dir / "reel.mp4", music_dir=ROOT / "music")
+        kw = dict(top_ratio=0.18, safe_bottom=0.2, tag=tag, big_logo=i == n - 1)
+        if i < len(clips):
+            p = out_dir / f"reel_overlay_{i + 1}.png"
+            overlay(STORY_SIZE, s["headline"], s["sub"], brand, handle, **kw).save(p)
+            slides.append(("clip", clips[i], p))
+        else:
+            p = out_dir / f"reel_slide_{i + 1}.jpg"
+            compose(photos[(i + 2) % len(photos)], STORY_SIZE, s["headline"], s["sub"], brand, handle,
+                    **kw).save(p, quality=92)
+            slides.append(("photo", p, None))
+    seed = int(post.get("date", "2026-01-01").replace("-", ""))
+    make_reel(slides, out_dir / "reel.mp4", music_dir=ROOT / "music", seed=seed)
+    for f in list(out_dir.glob("reel_overlay_*.png")) + list(out_dir.glob("reel_slide_*.jpg")):
+        f.unlink()
 
 
-def make_reel(slides, out_path: Path, seconds_per_slide=4.0, fade=0.6, music_dir: Path = None):
-    """Slow zoom on each slide + crossfades. Uses music/*.mp3 if present, else a silent track."""
+def make_reel(slides, out_path: Path, seconds_per_slide=4.0, fade=0.6, music_dir: Path = None, seed=0):
+    """Video clips (or slow zoom on photos) with text on top, crossfades, and soft music.
+
+    `slides` is a list of ("clip", video_path, overlay_png) or ("photo", jpg_path, None).
+    Music: a random music/*.mp3 if any exist, otherwise a new tune made by music.py.
+    """
     fps = 30
     frames = int(seconds_per_slide * fps)
+    total = len(slides) * seconds_per_slide - (len(slides) - 1) * fade
     cmd = ["ffmpeg", "-y", "-loglevel", "error"]
-    for s in slides:
-        cmd += ["-loop", "1", "-t", str(seconds_per_slide), "-i", str(s)]
+    parts = []
+    idx = 0
+    for i, (kind, src, ov) in enumerate(slides):
+        if kind == "clip":
+            cmd += ["-ss", "0.5", "-t", str(seconds_per_slide), "-i", str(src), "-loop", "1", "-t",
+                    str(seconds_per_slide), "-i", str(ov)]
+            parts.append(f"[{idx}:v]fps={fps},scale=1080:1920:force_original_aspect_ratio=increase,"
+                         f"crop=1080:1920,setsar=1,trim=duration={seconds_per_slide},setpts=PTS-STARTPTS[c{i}]")
+            parts.append(f"[{idx + 1}:v]format=rgba,setsar=1[o{i}]")
+            parts.append(f"[c{i}][o{i}]overlay=0:0:shortest=1,format=yuv420p,fps={fps}[v{i}]")
+            idx += 2
+        else:
+            cmd += ["-loop", "1", "-t", str(seconds_per_slide), "-i", str(src)]
+            zoom_in = i % 2 == 0
+            z = "min(zoom+0.0006,1.07)" if zoom_in else "if(eq(on,0),1.07,max(zoom-0.0006,1.0))"
+            parts.append(f"[{idx}:v]scale=2160:3840,zoompan=z='{z}':d={frames}:"
+                         f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps={fps},"
+                         f"format=yuv420p,setsar=1[v{i}]")
+            idx += 1
 
     music = sorted(music_dir.glob("*.mp3")) if music_dir and music_dir.exists() else []
-    total = len(slides) * seconds_per_slide - (len(slides) - 1) * fade
     if music:
         import random
-        cmd += ["-i", str(random.choice(music))]
+        cmd += ["-i", str(random.Random(seed).choice(music))]
     else:
-        cmd += ["-f", "lavfi", "-t", str(total), "-i", "anullsrc=channel_layout=stereo:sample_rate=44100"]
-    audio_idx = len(slides)
+        from . import music as synth
+        track = out_path.with_name("music.wav")
+        synth.make_track(track, total + 0.5, seed)
+        cmd += ["-i", str(track)]
+    audio_idx = idx
 
-    parts = []
-    for i in range(len(slides)):
-        zoom_in = i % 2 == 0
-        z = "min(zoom+0.0006,1.07)" if zoom_in else "if(eq(on,0),1.07,max(zoom-0.0006,1.0))"
-        parts.append(f"[{i}:v]scale=2160:3840,zoompan=z='{z}':d={frames}:"
-                     f"x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps={fps},"
-                     f"format=yuv420p,setsar=1[v{i}]")
     last = "v0"
     for i in range(1, len(slides)):
         offset = i * (seconds_per_slide - fade)
         parts.append(f"[{last}][v{i}]xfade=transition=fade:duration={fade}:offset={offset}[x{i}]")
         last = f"x{i}"
-    parts.append(f"[{audio_idx}:a]atrim=0:{total},afade=t=out:st={total - 1}:d=1[a]")
+    parts.append(f"[{audio_idx}:a]atrim=0:{total},afade=t=in:d=0.5,afade=t=out:st={total - 1.5}:d=1.5[a]")
 
     cmd += ["-filter_complex", ";".join(parts), "-map", f"[{last}]", "-map", "[a]",
             "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "128k", "-r", str(fps), "-movflags", "+faststart",
+            "-c:a", "aac", "-b:a", "160k", "-r", str(fps), "-movflags", "+faststart",
             "-t", str(total), str(out_path)]
     subprocess.run(cmd, check=True)
+    wav = out_path.with_name("music.wav")
+    if wav.exists():
+        wav.unlink()

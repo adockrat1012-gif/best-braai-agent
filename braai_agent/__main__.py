@@ -57,13 +57,18 @@ def cmd_generate(args, cfg):
     print(f"{d}: theme={post['theme']} season={post['season']}")
     print(f"  headline: {post['feed']['headline']}")
     photos = images.fetch_images(post["queries"], 3, POSTS / "used_images.json", seed=d.toordinal())
-    credits = sorted({c for _, c in photos if c})
+    out.mkdir(parents=True, exist_ok=True)
+    clips = images.fetch_clips(len(post["reel"]["slides"]), POSTS / "used_images.json",
+                               seed=d.toordinal(), out_dir=out)
+    credits = sorted({c for _, c in photos + clips if c})
     cc_credits = [c for c in credits if "(CC" in c]  # Creative Commons photos need attribution
     if cc_credits:
         post["caption"] += "\n\n📸 " + "; ".join(cc_credits)
     post["credits"] = credits
 
-    render.render_post(post, [p for p, _ in photos], cfg, out)
+    render.render_post(post, [p for p, _ in photos], cfg, out, clips=[p for p, _ in clips])
+    for p, _ in clips:
+        p.unlink(missing_ok=True)  # only the finished reel is kept
     (out / "post.json").write_text(json.dumps(post, indent=2, ensure_ascii=False))
     (out / "caption.txt").write_text(post["caption"])
     for f in out.glob("reel_slide_*.jpg"):
