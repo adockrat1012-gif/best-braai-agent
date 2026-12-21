@@ -17,7 +17,8 @@ TIMEOUT = 30
 # braai parties, preparing meat. Every photo/clip's description must match.
 BRAAI_WORDS = ("barbecue", "barbeque", "bbq", "braai", "grill", "charcoal", "coals", "embers", "skewer",
                "kebab", "sosatie", "boerewors", "sausage", "steak", "meat", "chops", "ribs")
-FIRE_WORDS = ("barbecue", "barbeque", "bbq", "braai", "grill", "charcoal", "coal", "ember", "fire", "flame")
+# One of these must be among the main tags: the braai or its coals is the subject, not just "fire".
+FIRE_WORDS = ("barbecue", "barbeque", "bbq", "braai", "grill", "charcoal", "coal", "ember")
 BLOCKED_WORDS = (
     # not a charcoal braai
     "gas", "propane", "electric", "stove", "kitchen", "oven", "pan", "frying", "fried", "wok", "skillet",
@@ -34,6 +35,10 @@ BLOCKED_WORDS = (
     # cars ("grille" is not a grill)
     "grille", "car", "cars", "auto", "automobile", "vehicle", "mercedes", "truck", "jeep", "motorcycle",
     "bumper", "headlight",
+    # fantasy / art / disasters, not a braai
+    "fantasy", "dress", "bride", "wedding", "manipulation", "composing", "composite", "surreal", "magic",
+    "dragon", "phoenix", "witch", "angel", "demon", "model", "fashion", "digital", "artwork", "painting",
+    "wildfire", "forest fire", "house fire", "disaster", "explosion", "war", "apocalypse", "hell",
     # animals / unrelated
     "dog", "cat", "pet", "zoo", "bird", "horse", "insect",
 )
