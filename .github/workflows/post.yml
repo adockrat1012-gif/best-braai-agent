@@ -60,7 +60,8 @@ jobs:
           git config user.name "braai-bot"
           git config user.email "braai-bot@users.noreply.github.com"
           git add posts
-          git commit -m "Post for ${{ steps.gen.outputs.post_dir }}" && git push
+          git commit -m "Post for ${{ steps.gen.outputs.post_dir }}"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
 
       - name: Keep a copy of the reel for 30 days
         if: steps.gen.outputs.should_post == 'true'
