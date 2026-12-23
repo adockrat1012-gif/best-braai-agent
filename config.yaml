@@ -9,6 +9,9 @@ brand:
 schedule:
   start_date: 2026-11-09    # first posting day; then every N days after that
   every_n_days: 2
+  # Post every day in these periods (festive = holiday-themed posts).
+  daily_periods:
+    - {from: 2026-12-24, to: 2027-01-04, festive: true}
 
 meta:
   fb_page_id: "1019998334781471"   # Best Braai Facebook Page (from Meta Business Suite)

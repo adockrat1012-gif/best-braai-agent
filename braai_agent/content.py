@@ -6,7 +6,7 @@ seasonal topic / charcoal & briquette tips.
 import random
 from datetime import date
 
-from . import calendar_sa, wording
+from . import calendar_sa, schedule, wording
 
 # ---------------------------------------------------------------------------
 # Theme bank. {brand} and {cta} are filled in from config.yaml.
@@ -34,7 +34,9 @@ SPECIAL = {
     "new_years_eve": dict(
         headlines=["New Year's Eve braai?", "End the year by the fire"],
         subs=["Stock up before the shops close"],
-        captions=["Last braai of the year tonight? 🎆 Make it a big one! Stock up on charcoal and briquettes "
+        captions=["It's New Year's Eve! 🎆🔥 One last braai to say goodbye to the year. Light the fire, "
+                  "gather your people and count down together. {cta}",
+                  "Last braai of the year tonight? 🎆 Make it a big one! Stock up on charcoal and briquettes "
                   "early, because the shops will be packed. {cta}"],
         queries=["barbecue night fire", "grill party", "charcoal fire night"],
         tips=["Get your fire going early. Big group = start with double the charcoal."],
@@ -49,17 +51,24 @@ SPECIAL = {
         tags=["#MerryChristmas", "#ChristmasBraai"]),
     "christmas_eve": dict(
         headlines=["Christmas braai sorted?", "Ready for Christmas?"],
-        subs=["Charcoal, briquettes, firelighters: tick, tick, tick"],
+        subs=["Charcoal, briquettes, firelighters: tick, tick, tick", "The night before Christmas, by the fire"],
         captions=["Christmas is tomorrow! 🎄 Don't be the one who runs out of coals halfway through. "
-                  "{cta}"],
+                  "{cta}",
+                  "It's Christmas Eve! 🎄🔥 Lights on the tree, meat in the marinade and the coals ready "
+                  "for tomorrow. Are you set? {cta}",
+                  "Christmas Eve braai tonight? 🎄 The best way to start the festive celebrations is "
+                  "around the fire. Who's with us?"],
         queries=["charcoal bag", "barbecue preparation", "charcoal briquettes"],
-        tips=["Checklist: charcoal, briquettes, firelighters, tongs, and a cold drink."],
+        tips=["Checklist: charcoal, briquettes, firelighters, tongs, and a cold drink.",
+              "Marinate the Christmas meat tonight for more flavour tomorrow."],
         tags=["#ChristmasEve", "#ChristmasBraai"]),
     "day_of_goodwill": dict(
         headlines=["Leftover braai day!", "Happy Day of Goodwill"],
         subs=["Fire it up one more time"],
         captions=["Day of Goodwill = day of leftovers on the braai 😄🔥 Braaibroodjies with yesterday's "
-                  "gammon? Yes please."],
+                  "gammon? Yes please.",
+                  "Happy Day of Goodwill! 🎁🔥 Share the fire, share the food and share the goodwill. "
+                  "Who's coming over for leftovers? {cta}"],
         queries=["toasted sandwich grill", "barbecue grill", "grill summer"],
         tips=["Braaibroodjie upgrade: leftover gammon, cheese, tomato and onion."],
         tags=["#DayOfGoodwill", "#Braaibroodjie"]),
@@ -150,6 +159,79 @@ SPECIAL = {
         tips=["Date night: a ribeye each, a small fire, and good music."],
         tags=["#ValentinesDay", "#BraaiForTwo"]),
 }
+
+# Festive season (daily posts between Christmas Eve and early January).
+FESTIVE = {
+    "holiday_family": dict(
+        headlines=["Holiday braai with the family", "Family, fire, festive season"],
+        subs=["The whole family around the fire", "Holiday time is braai time"],
+        captions=["The festive season is all about family 🎄🔥 Everyone home, the fire going and the "
+                  "tongs being passed around. {cta}",
+                  "Holiday mode: ON 😎🎄 Cousins visiting, kids in the pool, wors on the braai. "
+                  "Who's hosting today?"],
+        queries=["family barbecue", "barbecue party friends", "summer barbecue family"],
+        tips=["Feeding the whole family? Light extra coals on the side so the heat never drops."],
+        tags=["#FestiveSeason", "#HolidayBraai", "#FamilyBraai"]),
+    "holiday_road_trip": dict(
+        headlines=["Holiday road trip braai", "Pack the charcoal!"],
+        subs=["Coast, bush or campsite: braai anywhere", "Don't leave without the coals"],
+        captions=["Heading away for the holidays? 🚗🏖️ Don't forget the most important thing: "
+                  "charcoal and briquettes for the holiday braai! {cta}",
+                  "Holiday checklist ✅ Cooler box, tongs, firelighters and a bag of briquettes. "
+                  "Where are you braaing this festive season? 🔥"],
+        queries=["camping barbecue", "portable grill outdoor", "beach barbecue"],
+        tips=["Travelling? Briquettes pack neatly and burn long and steady."],
+        tags=["#HolidayBraai", "#RoadTrip", "#FestiveSeason"]),
+    "lazy_days": dict(
+        headlines=["Lazy holiday braai days", "No rush, just coals"],
+        subs=["The days between Christmas and New Year", "Slow days, slow fire"],
+        captions=["Those lazy days between Christmas and New Year 😌🔥 No alarms, no rush, just a "
+                  "slow braai and good company. {cta}",
+                  "What day is it? Nobody knows, nobody cares 😂🎄 It's the festive season. "
+                  "Light the braai!"],
+        queries=["barbecue grill relax", "grill summer garden", "barbecue meat outdoor"],
+        tips=["Slow holiday braai: low coals and thick chops, turned only a few times."],
+        tags=["#FestiveSeason", "#HolidayVibes", "#LekkerBraai"]),
+    "nye_stock_up": dict(
+        headlines=["New Year's Eve tomorrow!", "Stock up for the big night"],
+        subs=["Beat the queues, buy your coals today", "Last braai of the year loading"],
+        captions=["Tomorrow is New Year's Eve! 🎆🔥 Stock up on charcoal and briquettes today and skip "
+                  "the crazy queues tomorrow. {cta}",
+                  "The last braai of 2026 is almost here 🎆 Is your coal stash ready for the big night?"],
+        queries=["charcoal briquettes", "barbecue preparation", "charcoal grill fire"],
+        tips=["Big New Year's braai? Buy double the charcoal. Nobody ever complained about extra."],
+        tags=["#NewYearsEve", "#FestiveBraai", "#StockUp"]),
+    "new_year_weekend": dict(
+        headlines=["First braai weekend of the year", "New year, new braai"],
+        subs=["Start the year by the fire", "2027 is off to a lekker start"],
+        captions=["The first weekend of the new year 🎉🔥 What better way to start 2027 than around "
+                  "the fire with family and friends? {cta}",
+                  "New year resolution: braai more 😄🔥 Who's already on track?"],
+        queries=["barbecue party", "grill meat summer", "barbecue friends garden"],
+        tips=["New year tip: clean the grid and empty the old ash for a fresh start."],
+        tags=["#NewYear", "#FirstBraaiOfTheYear", "#HolidayBraai"]),
+    "new_year_sunday": dict(
+        headlines=["Holiday Sunday braai", "One more holiday Sunday"],
+        subs=["Make the last holiday days count", "Family, fire, Sunday"],
+        captions=["The holidays are almost over, so make this Sunday count 🔥☀️ Big family braai, "
+                  "long lunch and nobody in a rush. {cta}",
+                  "Holiday Sunday Funday 🎉 What's going on the grid today?"],
+        queries=["family barbecue", "barbecue outdoor sunny", "grill chicken"],
+        tips=["Sunday braai: start early so the coals are ready by lunch."],
+        tags=["#SundayFunday", "#HolidayBraai", "#FestiveSeason"]),
+    "last_holiday_braai": dict(
+        headlines=["Last holiday braai!", "One more before work"],
+        subs=["Back to work tomorrow? Braai tonight", "End the holidays by the fire"],
+        captions=["Back to work tomorrow for many of us 😅 So tonight we braai! End the holidays "
+                  "properly, around the fire. {cta}",
+                  "Holiday's over? Not until the last braai is done 🔥 Who's having one more tonight?"],
+        queries=["barbecue evening", "grill fire evening", "barbecue meat grill"],
+        tips=["Weeknight braai tip: charcoal gets hot fast, so dinner is ready in no time."],
+        tags=["#HolidayBraai", "#BackToWork", "#LekkerBraai"]),
+}
+FESTIVE_BY_DATE = {(12, 27): "holiday_family", (12, 28): "holiday_road_trip", (12, 29): "lazy_days",
+                   (12, 30): "nye_stock_up", (1, 2): "new_year_weekend", (1, 3): "new_year_sunday",
+                   (1, 4): "last_holiday_braai"}
 
 WEEKDAY = {
     4: dict(  # Friday
@@ -498,9 +580,15 @@ def _tag(theme_id, season):
         return "Braai tip"
     if theme_id == "payday":
         return "Payday weekend"
+    if theme_id.startswith("festive_"):
+        return "Festive braai"
     if theme_id.startswith("season_"):
         return f"{season} braai season"
-    return "Braai day"
+    holiday_tags = {"christmas_eve": "Christmas Eve", "christmas": "Merry Christmas",
+                    "day_of_goodwill": "Day of Goodwill", "new_years_eve": "New Year's Eve",
+                    "new_year": "Happy New Year", "heritage_day": "Heritage Day",
+                    "valentines": "Valentine's Day", "reconciliation_day": "Day of Reconciliation"}
+    return holiday_tags.get(theme_id, "Braai day")
 
 
 def _queries(theme, season, rng):
@@ -515,13 +603,19 @@ def _queries(theme, season, rng):
     return list(dict.fromkeys(out))
 
 
-def pick_theme(d: date, every_n_days: int = 2):
+def pick_theme(d: date, every_n_days: int = 2, festive: bool = False):
     """Returns (theme_id, theme_dict)."""
     rng = random.Random(d.toordinal())
     # Cover special days that fall before the next posting day.
     special = calendar_sa.upcoming_special(d, lookahead=every_n_days - 1)
     if special and special[0] in SPECIAL:
         return special[0], SPECIAL[special[0]]
+    if festive:
+        key = FESTIVE_BY_DATE.get((d.month, d.day))
+        if not key:
+            keys = list(FESTIVE)
+            key = keys[d.toordinal() % len(keys)]
+        return f"festive_{key}", FESTIVE[key]
     if d.weekday() in WEEKDAY:
         return f"weekday_{d.weekday()}", WEEKDAY[d.weekday()]
     if calendar_sa.is_payday_weekend(d):
@@ -541,7 +635,9 @@ def build_post(d: date, cfg: dict, hist=None) -> dict:
 
     Nothing that was posted before is used again (see wording.py)."""
     rng = random.Random(d.toordinal() * 7)
-    theme_id, t = pick_theme(d, int(cfg["schedule"].get("every_n_days", 2)))
+    festive = schedule.is_festive(d, cfg)
+    every = 1 if schedule.daily_period(d, cfg) else int(cfg["schedule"].get("every_n_days", 2))
+    theme_id, t = pick_theme(d, every, festive)
     s = calendar_sa.season(d)
     brand = cfg["brand"]["name"]
     cta = cfg["brand"].get("cta", "")
@@ -551,6 +647,8 @@ def build_post(d: date, cfg: dict, hist=None) -> dict:
         hist = wording.history(exclude_date=d.isoformat())
     pick = wording.Picker(hist, rng)
     context = {"weekday_4": "friday", "weekday_5": "saturday", "weekday_6": "sunday"}.get(theme_id, "default")
+    if festive:
+        context = "festive"
 
     headline = pick.headline(t["headlines"])
     feed_sub = pick.sub(t["subs"])
@@ -558,7 +656,7 @@ def build_post(d: date, cfg: dict, hist=None) -> dict:
     tip = pick.tip(t["tips"], fill)
     caption_text = pick.caption(t["captions"], context, fill)
     tags = list(dict.fromkeys(t["tags"] + BASE_TAGS + cfg["brand"].get("hashtags", [])))[:15]
-    caption = "\n\n".join([caption_text, pick.season_line(s), " ".join(tags)])
+    caption = "\n\n".join([caption_text, pick.season_line("festive" if festive else s), " ".join(tags)])
 
     story_cta = cfg["brand"].get("story_cta", cta) or "Tap to follow for braai tips"
     return {

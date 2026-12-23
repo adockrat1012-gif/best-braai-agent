@@ -26,6 +26,11 @@ OPENERS = {
                "Sunday family braai time! 👨‍👩‍👧‍👦", "Sunday lunch is on the coals 🔥",
                "Good food, good people, Sunday 🔥", "Sunday Funday is braai day! 🔥", "Happy Sunday Funday! 🎉",
                "Sunday is for family and fire 🔥", "One more braai before Monday! 😄", "Sunday, sunshine, smoke ☀️"],
+    "festive": ["Happy holidays, Mzansi! 🎄🔥", "Festive season braai time! 🎉", "Holiday vibes 🎄☀️",
+                "Season's greetings from our fire to yours 🔥", "The festive season is here! 🎄",
+                "Holiday mode: ON 😎🎄", "Festive fires burning bright 🔥🎆", "It's the holidays! 🎉🔥",
+                "Merry festive season, Mzansi! 🎄", "Holiday braai o'clock! 🔥", "Lekker holidays! ☀️🔥",
+                "Festive feasting time! 🍖🎄"],
     "default": ["Mid-week braai? Why not! 🔥", "Who says braai is only for weekends? 🔥", "Hot coals, good times 🔥",
                 "Braai o'clock! 🔥", "Lekker day for a braai ☀️", "Light it up! 🔥", "Fire's going! 🔥",
                 "Nothing beats a braai 🔥", "Mzansi loves a braai 🇿🇦🔥", "Time to fire up the braai! 🔥",
@@ -204,6 +209,10 @@ TIPS = [
 ]
 
 SEASON_LINES = {
+    "festive": ["🎄 Festive season braai in Mzansi", "🎉 Holiday braai season", "🎆 Festive fires and good food",
+                "🎄 Happy holidays from our fire to yours", "✨ Festive season, lekker coals",
+                "🎉 Holidays are for braaiing", "🎄 Season's greetings, braai lovers", "🎆 Celebrate around the fire",
+                "☀️ Summer holidays, festive braais"],
     "summer": ["☀️ Summer braai season in Mzansi", "☀️ Long summer days, longer braais", "🌅 Summer sunsets and glowing coals",
                "☀️ Hot summer, hotter coals", "🏖️ Summer holidays, braai days", "☀️ Mzansi summer: fire up!",
                "🌞 Summer evenings around the fire", "☀️ Braai weather all summer long"],

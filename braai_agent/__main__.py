@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
-from . import content, images, publish, render
+from . import content, images, publish, render, schedule
 
 ROOT = Path(__file__).resolve().parent.parent
 POSTS = ROOT / "posts"
@@ -29,9 +29,7 @@ def today_sa():
 
 
 def is_posting_day(d: date, cfg) -> bool:
-    start = date.fromisoformat(str(cfg["schedule"]["start_date"]))
-    every = int(cfg["schedule"].get("every_n_days", 2))
-    return (d - start).days % every == 0
+    return schedule.is_posting_day(d, cfg)
 
 
 def set_output(**kw):
