@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-31",
+  "instagram": {
+    "story": {"id": "18140288635664174"},
+    "feed": {"id": "18056936057819584", "permalink": "https://www.instagram.com/p/Dhm2fTvFXQD/"},
+    "reel": {"id": "18195379771415657", "permalink": "https://www.instagram.com/reel/Dhm2feXhR4x/"}
+  },
+  "facebook": {
+    "photo": {"id": "1698881635368605", "post_id": "1019998334781471_1698881655368603"},
+    "video": {"id": "3165634287103799"},
+    "story": "skipped (not supported)"
+  }
+}
